@@ -119,7 +119,13 @@ window.__ModuleLoader__.load({
         if (catalogRequest) return catalogRequest
         catalogRequest = Promise.resolve().then(async () => {
           try {
-            const r = await remote.session.modelCatalog()
+            // New Hosts expose the same read-only catalog outside the session API.
+            // Look up the optional namespace: declaring it required would
+            // suppress this plugin on older Hosts that only expose session.
+            const models = ctx.get('remote.models')
+            const r = typeof models?.catalog === 'function'
+              ? await models.catalog()
+              : await remote.session.modelCatalog()
             if (!r?.ok || !r.value?.groups) throw new Error('模型目录暂不可用')
             catalog = r.value
             catalogError = ''
@@ -320,8 +326,10 @@ window.__ModuleLoader__.load({
         }
         for (const row of document.querySelectorAll('[role="treeitem"][data-row-key^="workspace:"], .bw-container-row[role="treeitem"][data-row-key^="ws-"]')) {
           const key = row.getAttribute('data-row-key')
-          const better = key.startsWith('ws-')
-          const ws = list.get(key.slice(better ? 'ws-'.length : 'workspace:'.length))
+          // Better Workspace now uses the native workspace: key; older
+          // releases used ws-. The renderer, not the key, chooses the adapter.
+          const better = row.classList.contains('bw-container-row')
+          const ws = list.get(key.slice(key.startsWith('workspace:') ? 'workspace:'.length : 'ws-'.length))
           if (!ws) continue
           const rowAnchors = better ? betterAnchors : anchors
           const rowPaths = better ? betterPaths : paths

@@ -15,7 +15,7 @@ jobs:
       - run: npm test
       - run: npm pack --dry-run
   browser:
-    name: Browser regression (DSH ${{ matrix.dsh }})
+    name: Browser regression (DSH ${{ matrix.dsh }}, sidebar ${{ matrix.better || 'native' }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -25,6 +25,17 @@ jobs:
             preset: standard
           - dsh: '0.2.3-alpha.2'
             preset: ptc
+          - dsh: '0.2.3-alpha.4'
+            preset: ptc
+            better: '0.44.1'
+          - dsh: '0.2.3-alpha.4'
+            preset: ptc
+            better: '0.48.2'
+          - dsh: '0.3.0-alpha.1'
+            preset: standard
+          - dsh: '0.3.0-alpha.1'
+            preset: ptc
+            better: '0.48.2'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,7 +52,12 @@ jobs:
       - name: Exercise workspace model routing through DSH Web
         env:
           DSH_TEST_AGENT_PRESET: ${{ matrix.preset }}
+          BETTER_VERSION: ${{ matrix.better }}
         run: |
+          if [ -n "$BETTER_VERSION" ]; then
+            BETTER_ARCHIVE="$(npm pack "dsh-better-workspace@$BETTER_VERSION" --silent --pack-destination "$RUNNER_TEMP")"
+            export DSH_TEST_BETTER_TGZ="$RUNNER_TEMP/$BETTER_ARCHIVE"
+          fi
           export NODE_PATH="$RUNNER_TEMP/dsh-fixture/node_modules"
           export PATH="$NODE_PATH/.bin:$PATH"
           export DSH_TEST_CLI="$NODE_PATH/@deepseek-ai/dsh/lib/bin.js"

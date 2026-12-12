@@ -35,8 +35,8 @@ async function main() {
   }
   async function open(n) {
     await title(n).hover()
-    const button = page.getByRole('button',{name:'设置 '+n+' 的默认模型',exact:true})
-    await button.evaluate(el=>el.click())
+    const button = row(n).getByRole('button',{name:'设置 '+n+' 的默认模型',exact:true})
+    await button.click()
     await d.waitFor()
   }
   async function save() {
@@ -101,7 +101,13 @@ async function main() {
   }
   async function hover(n,label) {
     await title(n).hover()
-    await page.locator('.dshwm-native-model').filter({hasText:label}).waitFor()
+    // Assert the model line is inside the corresponding renderer's title
+    // card, not a stale line or the option button's separate tooltip.
+    const card = page.locator(better ? '.bw-hover-card' : '[class*="_hoverContent"]')
+      .filter({has:page.getByText(n,{exact:true})})
+    const line = card.getByText(label,{exact:true})
+    await line.waitFor()
+    assert.equal(await line.evaluate(el=>el.classList.contains('dshwm-native-model')),true)
   }
   try {
     await page.goto(url)
