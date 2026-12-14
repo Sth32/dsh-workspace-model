@@ -105,6 +105,11 @@ async function main() {
     // card, not a stale line or the option button's separate tooltip.
     const card = page.locator(better ? '.bw-hover-card' : '[class*="_hoverContent"]')
       .filter({has:page.getByText(n,{exact:true})})
+    if (better && process.env.DSH_TEST_BETTER_HOME_PATHS === '1') {
+      const renderedPath = card.locator('.bw-hover-path')
+      await renderedPath.waitFor()
+      assert.match(await renderedPath.innerText(), /^~\//, 'exercise the abbreviated path, not an older full-path fallback')
+    }
     const line = card.getByText(label,{exact:true})
     await line.waitFor()
     assert.equal(await line.evaluate(el=>el.classList.contains('dshwm-native-model')),true)

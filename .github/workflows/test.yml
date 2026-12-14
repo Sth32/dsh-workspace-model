@@ -41,6 +41,14 @@ jobs:
           - dsh: '0.3.0-rc.1'
             preset: ptc
             better: '0.50.0'
+          - dsh: '0.2.2-rc.5'
+            preset: ptc
+            better: '0.51.1'
+            better_home_paths: '1'
+          - dsh: '0.3.0-rc.1'
+            preset: ptc
+            better: '0.51.1'
+            better_home_paths: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -58,6 +66,7 @@ jobs:
         env:
           DSH_TEST_AGENT_PRESET: ${{ matrix.preset }}
           BETTER_VERSION: ${{ matrix.better }}
+          DSH_TEST_BETTER_HOME_PATHS: ${{ matrix.better_home_paths }}
         run: |
           if [ -n "$BETTER_VERSION" ]; then
             BETTER_ARCHIVE="$(npm pack "dsh-better-workspace@$BETTER_VERSION" --silent --pack-destination "$RUNNER_TEMP")"

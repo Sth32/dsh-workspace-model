@@ -277,14 +277,15 @@ window.__ModuleLoader__.load({
       // The native card is portaled. Its CSS positioning anchor uniquely links
       // it to the exact row, even if multiple workspaces have the same title.
       // Unknown host markup is left untouched, alongside the icon's own hint.
+      const hasCopyPath = (label, path) =>
+        !!path && [': ', '：', '： '].some(separator => label.endsWith(separator + path))
       function syncNativeCards(anchors, paths) {
         for (const card of document.querySelectorAll('[style*="--dsh-hover-preview-fade"]')) {
           const anchor = card.style.getPropertyValue('position-anchor').trim()
           // The older renderer uses JS positioning. Its copy action carries the
           // complete workspace path; do not infer identity from a title or ~ path.
           const copyLabel = card.getAttribute('aria-label') ?? ''
-          const candidates = !anchor ? [...paths].filter(([path]) =>
-            copyLabel.endsWith(': ' + path) || copyLabel.endsWith('：' + path) || copyLabel.endsWith('： ' + path)) : []
+          const candidates = !anchor ? [...paths].filter(([path]) => hasCopyPath(copyLabel, path)) : []
           const ws = anchor ? anchors.get(anchor) : candidates.length === 1 ? candidates[0][1] : undefined
           const content = card.querySelector(':scope > [class*="_hoverContent"]')
           const label = content?.querySelector(':scope > .dshwm-native-model')
@@ -301,11 +302,18 @@ window.__ModuleLoader__.load({
       }
       // Better Workspace renders its own row/card but passes the registered
       // workspace ID to native new-session creation. Adapt only its UI.
-      function syncBetterCards(anchors, paths) {
+      function syncBetterCards(anchors, paths, hovered) {
         for (const content of document.querySelectorAll('[style*="--dsh-hover-preview-fade"] > .bw-hover-card')) {
           const anchor = content.parentElement.style.getPropertyValue('position-anchor').trim()
           const path = content.querySelector(':scope > .bw-hover-path')?.textContent
-          const ws = anchor ? anchors.get(anchor) : path ? paths.get(path) : undefined
+          // Better Workspace 0.51 abbreviates POSIX home paths in the card.
+          // On older DSH the card has no CSS anchor. Its copy action has the
+          // full path: accept it only for the actual hovered workspace row.
+          const shortened = path === '~' || path?.startsWith('~/')
+          const copyLabel = content.parentElement.getAttribute('aria-label') ?? ''
+          const unambiguous = hovered?.path && paths.get(hovered.path) === hovered
+          const byCopy = shortened && unambiguous && hasCopyPath(copyLabel, hovered.path) ? hovered : undefined
+          const ws = anchor ? anchors.get(anchor) : paths.get(path) ?? byCopy
           const label = content.querySelector(':scope > .dshwm-native-model')
           const text = ws && !tip ? cardLine(ws) : ''
           if (!content.querySelector(':scope > .bw-hover-title') || !text) {
@@ -320,6 +328,7 @@ window.__ModuleLoader__.load({
         if (disposed) return
         const anchors = new Map(), paths = new Map()
         const betterAnchors = new Map(), betterPaths = new Map()
+        let betterHovered
         const list = new Map((workspaces.getSnapshot().items ?? []).map(ws=>[String(ws.workspaceId),ws]))
         for (const [row, data] of controls) {
           if (!row.isConnected || !data.button.isConnected) {data.button.remove();controls.delete(row)}
@@ -336,6 +345,7 @@ window.__ModuleLoader__.load({
           const anchor = row.parentElement?.style.getPropertyValue('anchor-name').trim()
           if (anchor?.startsWith('--dsh-hover-card-')) rowAnchors.set(anchor, ws)
           if (ws.path) rowPaths.set(ws.path, rowPaths.has(ws.path) ? null : ws)
+          if (better && row.matches(':hover')) betterHovered = ws
           const action = better ? row.querySelector(':scope > .bw-row-actions') : row.lastElementChild
           if (!(action instanceof HTMLElement) || !action.querySelector('button')) continue
           let item = controls.get(row)
@@ -360,7 +370,7 @@ window.__ModuleLoader__.load({
           }
         }
         syncNativeCards(anchors, paths)
-        syncBetterCards(betterAnchors, betterPaths)
+        syncBetterCards(betterAnchors, betterPaths, betterHovered)
       }
       ctx.effect(()=>{
         document.head.append(style)
