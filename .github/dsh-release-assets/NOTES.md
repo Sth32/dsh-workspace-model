@@ -1,0 +1,3 @@
+- 正式支持 DSH 0.3.0-rc.1，保留旧 0.2.x 和已验证的 0.3.0-alpha.1 安装范围。
+- 修复 Better Workspace 0.51 缩短目录路径后，旧版 DSH 悬浮卡不展示工作区模型。不会改动模型路由、已创建会话或已有设置。
+- 在真实 DSH Web 验证 0.2.2-rc.5 / 0.3.0-rc.1 + Better Workspace 0.51.1，两组合共 42 条 mock 首请求和重启请求；另验旧 Better Workspace 0.48.2 与跨宿主升级。17 项单测通过。详见 [验收记录](https://github.com/Sth32/dsh-workspace-model/blob/8c332f382db43dbe7a47781129c0a957fc7592af/VALIDATION.md)。
