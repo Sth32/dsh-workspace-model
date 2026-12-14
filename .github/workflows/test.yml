@@ -49,6 +49,12 @@ jobs:
             preset: ptc
             better: '0.51.1'
             better_home_paths: '1'
+          - dsh: '0.3.0-rc.2'
+            preset: standard
+          - dsh: '0.3.0-rc.2'
+            preset: ptc
+            better: '0.51.3'
+            better_home_paths: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
