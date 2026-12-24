@@ -1,5 +1,5 @@
 import z from '@deepseek-ai/schemastery'
-import { withWorkspaceDefault } from './policy.js'
+import { withWorkspaceDefault, workspaceRoots } from './policy.js'
 
 export const name = 'workspace-model-defaults'
 export const inject = ['settings', 'sessionController', 'agents', 'agentDefaultModel', 'llm', 'sessionQuery', 'workspaceRegistry', 'storageDomain']
@@ -54,7 +54,7 @@ export function apply(ctx, config) {
   const wrapped = withWorkspaceDefault(original, {
     rules: () => config.rules.get(),
     legacySharing: () => config.inheritEnabled.get(),
-    workspaces: () => ctx.workspaceRegistry.list(),
+    workspaces: () => workspaceRoots(ctx.workspaceRegistry),
     getAgent: id => ctx.agents.get(id),
     isBlank(agent) {
       const boundary = ctx.agents.turnBoundaryOf(agent.session)

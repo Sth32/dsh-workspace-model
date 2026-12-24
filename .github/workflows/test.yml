@@ -55,6 +55,30 @@ jobs:
             preset: ptc
             better: '0.51.3'
             better_home_paths: '1'
+          - dsh: '0.2.3-alpha.3'
+            preset: standard
+          - dsh: '0.2.3-alpha.4'
+            preset: standard
+          - dsh: '0.3.0-rc.3'
+            preset: standard
+          - dsh: '0.3.0-rc.4'
+            preset: standard
+          - dsh: '0.3.0-rc.5'
+            preset: standard
+          - dsh: '0.4.0-alpha.1'
+            preset: standard
+            multidirectory: '1'
+          - dsh: '0.3.0-rc.5'
+            preset: ptc
+            better: '0.53.0'
+            better_home_paths: '1'
+            menu_icon: '1'
+          - dsh: '0.4.0-alpha.1'
+            preset: ptc
+            better: '0.53.0'
+            better_home_paths: '1'
+            menu_icon: '1'
+            multidirectory: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -73,6 +97,8 @@ jobs:
           DSH_TEST_AGENT_PRESET: ${{ matrix.preset }}
           BETTER_VERSION: ${{ matrix.better }}
           DSH_TEST_BETTER_HOME_PATHS: ${{ matrix.better_home_paths }}
+          DSH_TEST_MENU_ICON: ${{ matrix.menu_icon }}
+          DSH_TEST_MULTIDIR: ${{ matrix.multidirectory }}
         run: |
           if [ -n "$BETTER_VERSION" ]; then
             BETTER_ARCHIVE="$(npm pack "dsh-better-workspace@$BETTER_VERSION" --silent --pack-destination "$RUNNER_TEMP")"

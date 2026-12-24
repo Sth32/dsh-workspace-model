@@ -54,10 +54,17 @@ for title,path in [("MatrixRoot","MatrixRoot"),("MatrixChild","MatrixRoot/Matrix
     path=pathlib.Path(home,path)
     path.mkdir(parents=True,exist_ok=True)
     rows[str(uuid.uuid4())]=dict(path=str(path),title=title,sessionIds=[],createdAt=now,updatedAt=now)
+envs={}
+if os.getenv("DSH_TEST_MULTIDIR")=="1":
+    for row in rows.values():
+        env_id=str(uuid.uuid4()); allpaths=[row.pop("path")]
+        if row["title"]=="MatrixRoot":
+            extra=pathlib.Path(home,"MatrixRoot-unrelated","extra");extra.mkdir(parents=True,exist_ok=True);allpaths.append(str(extra))
+        row["defaultEnvironmentId"]=env_id;envs[env_id]=dict(resources=[dict(kind="dir",path=x) for x in allpaths],createdAt=now,updatedAt=now)
 pathlib.Path(dsh,"storages/workspace.json").write_text(json.dumps({
-    "unit":{"name":"workspace","version":2},
+    "unit":{"name":"workspace","version":3 if envs else 2},
     "global":{"initialized":True,"workspaceIds":list(rows),"archivedSessionIds":[],"pinnedSessionIds":[]},
-    "tables":{"workspaces":rows}}))
+    "tables":{"workspaces":rows,**({"environments":envs} if envs else {})}}))
 pathlib.Path(dsh,"profiles/web/cordis.patch.yml").write_text(f"""- id: ui-settings-general
   config:
     welcomeNoticeVersion: 2026-09-28.1

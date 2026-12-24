@@ -97,7 +97,8 @@ async function main() {
   }
   async function switchWorkspace(n) {
     await page.getByRole('button',{name:'选择工作区',exact:true}).click()
-    await page.getByRole('menuitem',{name:n,exact:true}).click()
+    const exact = page.getByRole('menuitem',{name:n,exact:true});
+    if(await exact.count()) await exact.click(); else await page.getByRole('menuitem',{name:new RegExp('^'+n+'(?:\\s|$)')}).click()
   }
   async function hover(n,label) {
     await title(n).hover()
@@ -106,10 +107,11 @@ async function main() {
     const card = page.locator(better ? '.bw-hover-card' : '[class*="_hoverContent"]')
       .filter({has:page.getByText(n,{exact:true})})
     if (better && process.env.DSH_TEST_BETTER_HOME_PATHS === '1') {
-      const renderedPath = card.locator('.bw-hover-path')
+      const renderedPath = card.locator('.bw-hover-path').first()
       await renderedPath.waitFor()
       assert.match(await renderedPath.innerText(), /^~\//, 'exercise the abbreviated path, not an older full-path fallback')
     }
+    if(process.env.DSH_TEST_MULTIDIR==='1' && better && n===P){const extra=card.locator('[data-bw-folder-role=extra]'); await extra.waitFor();assert.match(await extra.innerText(),/MatrixRoot-unrelated\/extra$/)}
     const line = card.getByText(label,{exact:true})
     await line.waitFor()
     assert.equal(await line.evaluate(el=>el.classList.contains('dshwm-native-model')),true)

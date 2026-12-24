@@ -1,4 +1,13 @@
 import { effectiveRule } from './inheritance.js'
+// The server's 0.4 Workspace omits path; ancestry follows the default
+// environment's main directory, never an additional directory or session cwd.
+// The client wire still supplies this same directory in WorkspaceView.path.
+export function workspaceRoots(registry) {
+  return registry.list().map(ws => ({id: ws.id,
+    path: ws.defaultEnvironmentId != null && typeof registry.environments?.mainDirectory === 'function'
+      ? registry.environments.mainDirectory(ws.defaultEnvironmentId) : ws.path,
+  }))
+}
 export const entry = 'workspace-model-defaults'
 export function modelOf(rule) {
   if (!rule?.provider || !rule?.model) return undefined
