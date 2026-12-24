@@ -9,7 +9,7 @@ npx playwright install chromium
 DSH_TEST_CLI=/absolute/path/to/node_modules/@deepseek-ai/dsh/lib/bin.js bash e2e/run.sh
 ```
 
-Set `DSH_TEST_BETTER_TGZ` to the path of the Better Workspace release archive to replace the native sidebar. Set `DSH_TEST_AGENT_PRESET=ptc` to test DSH's PTC preset. The runner packs this checkout, uses a new temporary profile, and points two DSH providers to a loopback mock. It never reads a user profile or calls a remote model. Run separately for each host/sidebar/preset combination.
+Set `DSH_TEST_BETTER_TGZ` to the path of the Better Workspace release archive to replace the native sidebar. For Better Workspace versions with the shared DSH workspace menu, set `DSH_TEST_MENU_ICON=1` to also assert its settings icon and target; the native sidebar always runs this check. Set `DSH_TEST_AGENT_PRESET=ptc` to test DSH's PTC preset. The runner packs this checkout, uses a new temporary profile, and points two DSH providers to a loopback mock. It never reads a user profile or calls a remote model. Run separately for each host/sidebar/preset combination.
 
 For an offline rerun only, `DSH_TEST_PROFILE_TEMPLATE` can point to a **disposable** Web fixture profile containing already-installed test dependencies. This copies the fixture's profile package files, replaces the plugin with the current archive, then overwrites the host settings with the mock configuration; no sessions or credentials are copied. `DSH_TEST_CHROMIUM` can point to a locally available Chromium binary. Set `DSH_TEST_KEEP=1` to keep the disposable fixture log and profile for debugging.
 

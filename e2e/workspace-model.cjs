@@ -121,6 +121,17 @@ async function main() {
       if (await e.isVisible()) await e.click().catch(()=>{})
     }
     await row(P).waitFor()
+    // Native DSH and Better Workspace versions using the shared menu factory:
+    // exercise the actual menu item rather than the separate cloud shortcut.
+    if (!restart && (!better || process.env.DSH_TEST_MENU_ICON === '1')) {
+      await row(P).hover()
+      await row(P).locator('button[data-context-menu-trigger]').click()
+      const item = page.getByRole('menuitem',{name:'默认模型设置',exact:true})
+      await item.locator('svg[data-icon="dsw-icon-sliders-two-outline-regular"]').waitFor()
+      await item.click()
+      await d.getByText(P,{exact:true}).waitFor()
+      await cancel()
+    }
     await expand(P,C)
     await expand(C,L)
     if (restart) {

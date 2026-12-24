@@ -1,8 +1,10 @@
 window.__ModuleLoader__.load({
   id: 'dsh-workspace-model',
-  factory: () => {
+  factory: (require) => {
+    const { IconSlidersTwoOutlineRegular } = require('@deepseek-ai/dsh-client-ui-primitives')
     const exports = {}
     const entry = 'workspace-model-defaults'
+    const menuIcon = 'workspace-model.default-settings'
     // BEGIN SHARED INHERITANCE
     // Shared by the server and the generated block in client.js. Use the
     // host-spelled registered paths, matching the native disk tree semantics.
@@ -40,8 +42,12 @@ window.__ModuleLoader__.load({
       return share ? { rule, source } : {}
     }
     // END SHARED INHERITANCE
-    exports.inject = ['configForms', 'remote', 'remote.session', 'workspaces', 'contextMenus']
+    exports.inject = ['configForms', 'remote', 'remote.session', 'workspaces', 'contextMenus', 'slots']
     exports.apply = ctx => {
+      // Use the host's keyed menu renderer, so size, tint and theme art
+      // follow neighboring DSH menu entries on both sidebar implementations.
+      const slots = ctx.get('slots')
+      slots.inject('contextMenu.icon', () => slots.register({name:'contextMenu.icon', key:menuIcon}, IconSlidersTwoOutlineRegular))
       const form = ctx.get('configForms').get(entry)
       const workspaces = ctx.get('workspaces').list
       const remote = ctx.get('remote')
@@ -380,7 +386,7 @@ window.__ModuleLoader__.load({
           id: 'workspace.default-model.settings', target:'workspace', order:150,
           resolve: target => {
             const ws = (workspaces.getSnapshot().items ?? []).find(w=>w.workspaceId===target.workspaceId)
-            return ws ? [{id:'default-model-settings',label:'默认模型设置',run:()=>void open(ws)}] : []
+            return ws ? [{id:'default-model-settings',label:'默认模型设置',icon:{key:menuIcon},run:()=>void open(ws)}] : []
           },
         })
         const observer = new MutationObserver(sync)
